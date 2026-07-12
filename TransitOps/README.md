@@ -2,6 +2,13 @@
 
 **Smart Transport Operations Platform** — a modular Transport ERP built for an Odoo ERP Hackathon.
 
+## Team Members
+
+- Sunny Radadiya
+- Jenil Sutariya
+- Aayysh Tilva
+- Veer Bhalodiya
+
 ## Stack
 
 | Layer | Tech |
