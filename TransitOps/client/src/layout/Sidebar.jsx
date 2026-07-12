@@ -7,6 +7,7 @@ import {
   FiGrid,
   FiMap,
   FiSettings,
+  FiShield,
   FiTool,
   FiTruck,
   FiUsers,
@@ -36,6 +37,7 @@ const NAV_SECTIONS = [
     title: 'Insights',
     items: [
       { to: '/reports', label: 'Business Intelligence', short: 'Analytics', icon: FiBarChart2 },
+      { to: '/users', label: 'Credentials & Access', short: 'Users', icon: FiShield },
       { to: '/settings', label: 'System Settings', short: 'Settings', icon: FiSettings },
     ],
   },

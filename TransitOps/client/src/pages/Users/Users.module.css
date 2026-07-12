@@ -33,5 +33,37 @@
 .table th, .table td { text-align: left; padding: .8rem .9rem; border-bottom: 1px solid var(--color-border); font-size: .9rem; }
 .table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--color-text-muted); }
 .muted { color: var(--color-text-muted); text-align: center; padding: 1.5rem; }
+
+.cardTitle {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lockBadge {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-danger-soft);
+  color: #b91c1c;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.okBadge {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-success-soft);
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none; } }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }

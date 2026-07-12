@@ -21,8 +21,6 @@ export const ROLE_UI_ALIAS = {
 
 export const ROUTE_ACCESS = {
   '/': ['ADMIN', 'FLEET_MANAGER', 'DRIVER', 'SAFETY_OFFICER', 'FINANCIAL_ANALYST'],
-  '/dashboard': ['ADMIN', 'FLEET_MANAGER'],
-  '/vehicles': ['ADMIN', 'FLEET_MANAGER'],
   '/drivers': ['ADMIN', 'SAFETY_OFFICER'],
   '/trips': ['ADMIN', 'FLEET_MANAGER', 'DRIVER'],
   '/maintenance': ['ADMIN', 'FLEET_MANAGER'],
@@ -33,6 +31,8 @@ export const ROUTE_ACCESS = {
   '/users': ['ADMIN'],
   '/settings': ['ADMIN', 'FLEET_MANAGER', 'DRIVER', 'SAFETY_OFFICER', 'FINANCIAL_ANALYST'],
   '/profile': ['ADMIN', 'FLEET_MANAGER', 'DRIVER', 'SAFETY_OFFICER', 'FINANCIAL_ANALYST'],
+  '/vehicles': ['ADMIN', 'FLEET_MANAGER'],
+  '/dashboard': ['ADMIN', 'FLEET_MANAGER'],
 };
 
 export const canAccessRoute = (role, path) => {
