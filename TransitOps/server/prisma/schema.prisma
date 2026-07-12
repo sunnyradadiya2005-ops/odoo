@@ -1,0 +1,372 @@
+// TransitOps — Prisma Schema
+// Smart Transport Operations Platform
+// PostgreSQL + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  FLEET_MANAGER
+  DRIVER
+  SAFETY_OFFICER
+  FINANCIAL_ANALYST
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ON_TRIP
+  IN_SHOP
+  RETIRED
+}
+
+enum VehicleType {
+  TRUCK
+  VAN
+  TRAILER
+  BUS
+  PICKUP
+  TANKER
+  OTHER
+}
+
+enum DriverStatus {
+  AVAILABLE
+  ON_TRIP
+  OFF_DUTY
+  SUSPENDED
+}
+
+enum TripStatus {
+  DRAFT
+  DISPATCHED
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceStatus {
+  OPEN
+  CLOSED
+}
+
+enum MaintenanceType {
+  ROUTINE
+  REPAIR
+  INSPECTION
+  EMERGENCY
+  TIRE
+  ENGINE
+  BODY
+  OTHER
+}
+
+enum ExpenseCategory {
+  FUEL
+  MAINTENANCE
+  TOLL
+  OTHER
+}
+
+enum NotificationType {
+  LICENSE_EXPIRY
+  MAINTENANCE_DUE
+  TRIP_COMPLETED
+  TRIP_DISPATCHED
+  SYSTEM
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+}
+
+enum DocumentType {
+  RC
+  INSURANCE
+  PUC
+  DRIVING_LICENSE
+  OTHER
+}
+
+enum DocumentOwnerType {
+  VEHICLE
+  DRIVER
+}
+
+// ─────────────────────────────────────────────
+// Users & Auth
+// ─────────────────────────────────────────────
+
+model User {
+  id                   String    @id @default(cuid())
+  name                 String
+  email                String    @unique
+  password             String
+  role                 Role      @default(DRIVER)
+  phone                String?
+  isActive             Boolean   @default(true)
+  failedLoginAttempts  Int       @default(0)
+  lockedUntil          DateTime?
+  driverId             String?   @unique
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  driver        Driver?        @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  refreshTokens RefreshToken[]
+  notifications Notification[]
+  documents     Document[]     @relation("UploadedBy")
+
+  @@index([role])
+  @@index([isActive])
+  @@index([lockedUntil])
+  @@map("users")
+}
+
+model SystemConfig {
+  id               String   @id @default("default")
+  maxLoginAttempts Int      @default(5)
+  lockoutMinutes   Int      @default(30)
+  updatedAt        DateTime @updatedAt
+
+  @@map("system_config")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ─────────────────────────────────────────────
+// Fleet — Vehicles
+// ─────────────────────────────────────────────
+
+model Vehicle {
+  id                 String        @id @default(cuid())
+  registrationNumber String        @unique
+  vehicleName        String
+  vehicleModel       String
+  vehicleType        VehicleType   @default(TRUCK)
+  capacity           Float // max cargo weight (tons or kg — app uses kg)
+  odometer           Float         @default(0)
+  acquisitionCost    Float         @default(0)
+  status             VehicleStatus @default(AVAILABLE)
+  region             String
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  trips       Trip[]
+  maintenance Maintenance[]
+  fuelLogs    FuelLog[]
+  expenses    Expense[]
+  documents   Document[]
+
+  @@index([status])
+  @@index([region])
+  @@index([vehicleType])
+  @@index([registrationNumber])
+  @@map("vehicles")
+}
+
+// ─────────────────────────────────────────────
+// Fleet — Drivers
+// ─────────────────────────────────────────────
+
+model Driver {
+  id              String       @id @default(cuid())
+  name            String
+  licenseNumber   String       @unique
+  licenseCategory String
+  licenseExpiry   DateTime
+  phone           String
+  safetyScore     Float        @default(100)
+  status          DriverStatus @default(AVAILABLE)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user      User?
+  trips     Trip[]
+  documents Document[]
+
+  @@index([status])
+  @@index([licenseExpiry])
+  @@index([licenseNumber])
+  @@map("drivers")
+}
+
+// ─────────────────────────────────────────────
+// Operations — Trips
+// ─────────────────────────────────────────────
+
+model Trip {
+  id              String     @id @default(cuid())
+  vehicleId       String
+  driverId        String
+  source          String
+  destination     String
+  cargoWeight     Float
+  plannedDistance Float
+  actualDistance  Float?
+  fuelConsumed    Float?
+  status          TripStatus @default(DRAFT)
+  dispatchDate    DateTime?
+  completionDate  DateTime?
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  vehicle  Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  driver   Driver    @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  fuelLogs FuelLog[]
+
+  @@index([status])
+  @@index([vehicleId])
+  @@index([driverId])
+  @@index([dispatchDate])
+  @@index([createdAt])
+  @@map("trips")
+}
+
+// ─────────────────────────────────────────────
+// Maintenance
+// ─────────────────────────────────────────────
+
+model Maintenance {
+  id              String            @id @default(cuid())
+  vehicleId       String
+  maintenanceType MaintenanceType   @default(ROUTINE)
+  cost            Float             @default(0)
+  description     String
+  status          MaintenanceStatus @default(OPEN)
+  startDate       DateTime          @default(now())
+  endDate         DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@index([vehicleId])
+  @@index([startDate])
+  @@map("maintenance")
+}
+
+// ─────────────────────────────────────────────
+// Fuel
+// ─────────────────────────────────────────────
+
+model FuelLog {
+  id        String   @id @default(cuid())
+  vehicleId String
+  tripId    String?
+  liters    Float
+  cost      Float
+  date      DateTime @default(now())
+  odometer  Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  trip    Trip?   @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId])
+  @@index([tripId])
+  @@index([date])
+  @@map("fuel_logs")
+}
+
+// ─────────────────────────────────────────────
+// Expenses
+// ─────────────────────────────────────────────
+
+model Expense {
+  id          String          @id @default(cuid())
+  vehicleId   String?
+  category    ExpenseCategory
+  amount      Float
+  description String
+  date        DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+
+  @@index([category])
+  @@index([vehicleId])
+  @@index([date])
+  @@map("expenses")
+}
+
+// ─────────────────────────────────────────────
+// Notifications
+// ─────────────────────────────────────────────
+
+model Notification {
+  id        String             @id @default(cuid())
+  userId    String?
+  title     String
+  message   String
+  type      NotificationType   @default(SYSTEM)
+  status    NotificationStatus @default(UNREAD)
+  meta      Json?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────
+// Documents (RC, Insurance, PUC, License)
+// ─────────────────────────────────────────────
+
+model Document {
+  id           String            @id @default(cuid())
+  ownerType    DocumentOwnerType
+  documentType DocumentType
+  fileName     String
+  originalName String
+  mimeType     String
+  fileSize     Int
+  filePath     String
+  expiryDate   DateTime?
+  vehicleId    String?
+  driverId     String?
+  uploadedById String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  vehicle    Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  driver     Driver?  @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  uploadedBy User?    @relation("UploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([ownerType])
+  @@index([documentType])
+  @@index([vehicleId])
+  @@index([driverId])
+  @@map("documents")
+}

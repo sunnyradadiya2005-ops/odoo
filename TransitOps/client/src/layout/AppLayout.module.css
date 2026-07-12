@@ -1,0 +1,47 @@
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  background: var(--color-bg);
+  transition: grid-template-columns var(--transition-base);
+}
+
+.shellCollapsed {
+  grid-template-columns: var(--sidebar-collapsed) 1fr;
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  padding: 1.35rem 1.6rem 2.25rem;
+  flex: 1;
+  animation: erpFadeIn 0.28s ease-out;
+}
+
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .shell,
+  .shellCollapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: none;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 35;
+  }
+
+  .content {
+    padding: 1rem;
+  }
+}

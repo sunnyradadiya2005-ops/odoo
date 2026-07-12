@@ -1,0 +1,62 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.badge svg {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+
+.success {
+  background: var(--color-success-soft);
+  color: #047857;
+}
+
+.info {
+  background: var(--color-info-soft);
+  color: #4338ca;
+}
+
+.warning {
+  background: var(--color-warning-soft);
+  color: #b45309;
+}
+
+.danger {
+  background: var(--color-danger-soft);
+  color: #b91c1c;
+}
+
+.muted {
+  background: var(--color-muted-soft);
+  color: #475569;
+}
+
+[data-theme='dark'] .success {
+  color: #6ee7b7;
+}
+
+[data-theme='dark'] .info {
+  color: #a5b4fc;
+}
+
+[data-theme='dark'] .warning {
+  color: #fcd34d;
+}
+
+[data-theme='dark'] .danger {
+  color: #fca5a5;
+}
+
+[data-theme='dark'] .muted {
+  color: #cbd5e1;
+}
